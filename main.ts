@@ -10,7 +10,13 @@ const JOKE =
   "Hot-desking has taught me my colleagues' coffee order, their sticky-note password, and that nobody fights over the desk beside the broken printer.";
 
 const repoRoot = dirname(fileURLToPath(import.meta.url));
-const outDir = join(repoRoot, "output");
+// The grader mounts the bot read-only and hands us a separate writable
+// output dir via MAKEFUN_OUTPUT_DIR — the repo has no output/ at all, so
+// creating one under the bot dir fails with EACCES. Honor the env var
+// when set; fall back to output/ under the bot dir for local runs.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR?.trim()
+  ? process.env.MAKEFUN_OUTPUT_DIR.trim()
+  : join(repoRoot, "output");
 
 // Create the output dir if missing, then empty its CONTENTS only — never
 // remove the directory itself, and never chmod the directory.
